@@ -4,10 +4,7 @@
 
 A single-file static website for **Suma Ravi Convention Hall** — a large, air-conditioned convention hall in V V Nagar, Mandya, Karnataka, on the Bangalore–Mysore Highway. Built for weddings, receptions, engagements and family functions, seating about 600 guests.
 
-<!-- CI badge: add after the workflow has genuinely run:
 [![CI](https://github.com/roventis/suma-ravi-convention-hall/actions/workflows/ci.yml/badge.svg)](https://github.com/roventis/suma-ravi-convention-hall/actions/workflows/ci.yml)
-Do not display a passing badge before CI actually passes. -->
-
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![Static Site](https://img.shields.io/badge/Static%20Site-No%20Build-6D5DF6)](index.html)
 [![Render](https://img.shields.io/badge/Render-Deployed-46E3B7?logo=render)](https://render.com)
