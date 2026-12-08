@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A static single-file site: there is nothing to build. This workflow only
+# checks that the site is well-formed and deployable, so a green run means
+# "the page parses and the config is valid" — nothing more.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate static site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Validate HTML and deployment config
+        shell: python3 {0}
+        run: |
+          import re, sys
+          from html.parser import HTMLParser
+
+          # 1. index.html must exist and parse without errors.
+          html = open("index.html", encoding="utf-8").read()
+
+          class Checker(HTMLParser):
+              def error(self, message):
+                  raise AssertionError(f"HTML parse error: {message}")
+
+          Checker().feed(html)
+
+          # 2. The page must carry the basics a browser and a visitor need.
+          for needle in ("<title>", "<!doctype html>", 'id="hall"',
+                         'id="occasions"', 'id="spaces"', 'id="booking"',
+                         'id="location"', 'tel:+919986563217'):
+              assert needle in html, f"missing expected content: {needle}"
+
+          # 3. Every local link must resolve to an anchor that exists.
+          ids = set(re.findall(r'id="([^"]+)"', html))
+          for href in re.findall(r'href="#([^"]+)"', html):
+              assert href in ids, f"broken internal link: #{href}"
+
+          # 4. render.yaml must describe the static site (plain-text check:
+          # no PyYAML is guaranteed on the runner, so keep this dependency-free).
+          cfg = open("render.yaml", encoding="utf-8").read()
+          assert "env: static" in cfg, "render.yaml: expected a static service"
+          assert "staticPublishPath: ." in cfg, "render.yaml: unexpected publish path"
+          assert "buildCommand:" in cfg, "render.yaml: missing buildCommand"
+
+          print(f"OK: index.html ({len(html)} bytes) parses; "
+                f"{len(ids)} anchors; render.yaml valid.")
+
+      - name: Check file size budget
+        run: |
+          size=$(stat -c%s index.html)
+          echo "index.html is $size bytes"
+          # The page embeds 21 photos as base64, so it is large by design.
+          # This is a warning threshold, not a failure: the file is meant
+          # to be a single self-contained page. Fail only if it grows
+          # far beyond its current ~4.85 MB.
+          if [ "$size" -gt 10485760 ]; then
+            echo "::error::index.html exceeds 10 MB ($size bytes)"
+            exit 1
+          fi
