@@ -148,3 +148,8 @@ MIT — see [LICENSE](LICENSE). Copyright © 2026 Roventis Technologies.
 ---
 
 *Built by [Roventis Technologies](https://github.com/roventis) for Suma Ravi Convention Hall, Mandya.*
+
+## Built By
+
+This website was built by [Roventis Technologies](https://roventis.dpdns.org) — web, mobile, and custom software for modern businesses, based in Mandya, Karnataka, India.
+
